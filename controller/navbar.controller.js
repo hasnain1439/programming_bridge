@@ -1,8 +1,8 @@
-const NavItem = require('../models/NavItem');
+const navbarModel = require('../model/navbar.model');
 
 exports.getNavItems = async (req, res) => {
     try {
-        const navItems = await NavItem.find({ isActive: true }).sort({ order: 1 });
+        const navItems = await navbarModel.find({ isActive: true }).sort({ order: 1 });
 
         res.status(200).json({
             success: true,
@@ -17,11 +17,11 @@ exports.getNavItems = async (req, res) => {
 exports.createNavItem = async (req, res) => {
     try {
         if (Array.isArray(req.body)) {
-            const items = await NavItem.insertMany(req.body);
+            const items = await navbarModel.insertMany(req.body);
             return res.status(201).json({ success: true, data: items });
         }
 
-        const navItem = await NavItem.create(req.body);
+        const navItem = await navbarModel.create(req.body);
         res.status(201).json({ success: true, data: navItem });
     } catch (error) {
         res.status(400).json({ success: false, error: error.message });
@@ -31,7 +31,7 @@ exports.createNavItem = async (req, res) => {
 exports.updateNavItem = async (req, res) => {
     try {
         const { id } = req.params;
-        const updatedItem = await NavItem.findByIdAndUpdate(
+        const updatedItem = await navbarModel.findByIdAndUpdate(
             id,
             req.body,
             { new: true, runValidators: true }
@@ -50,7 +50,7 @@ exports.updateNavItem = async (req, res) => {
 exports.deleteNavItem = async (req, res) => {
     try {
         const { id } = req.params;
-        const deletedItem = await NavItem.findByIdAndDelete(id);
+        const deletedItem = await navbarModel.findByIdAndDelete(id);
 
         if (!deletedItem) {
             return res.status(404).json({ success: false, message: "Nav Item not found" });

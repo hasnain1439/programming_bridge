@@ -44,3 +44,5 @@ const navbarSchema = new mongoose.Schema({
 })
 
 const navbarModel = mongoose.model("navitem", navbarSchema)
+
+module.exports = navbarModel

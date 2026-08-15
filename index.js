@@ -5,6 +5,7 @@ dotend.config()
 const cors = require('cors');
 const navbarRoutes = require('./routes/navbarRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
+const serviceSlideRoutes = require('./routes/serviceSlideRoutes');
 
 dbConnection();
 const app = express();
@@ -13,6 +14,7 @@ app.use(cors())
 
 app.use("/api/navbar", navbarRoutes)
 app.use("/api/banner", bannerRoutes)
+app.use('/api/slides', serviceSlideRoutes);
 
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => {

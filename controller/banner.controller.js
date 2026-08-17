@@ -2,16 +2,7 @@ const bannerModel = require('../model/banner.model');
 
 exports.createBanner = async (req, res) => {
     try {
-        const {
-            pageType,
-            badge,
-            title,
-            description,
-            primaryBtnText,
-            primaryBtnLink,
-            secondaryBtnText,
-            secondaryBtnLink,
-        } = req.body;
+        const { pageType } = req.body;
 
         const existingBanner = await bannerModel.findOne({ pageType });
         if (existingBanner) {
@@ -21,17 +12,7 @@ exports.createBanner = async (req, res) => {
             });
         }
 
-        const newBanner = new bannerModel({
-            pageType,
-            badge,
-            title,
-            description,
-            primaryBtnText,
-            primaryBtnLink,
-            secondaryBtnText,
-            secondaryBtnLink,
-        });
-
+        const newBanner = new bannerModel(req.body);
         const savedBanner = await newBanner.save();
 
         return res.status(201).json({

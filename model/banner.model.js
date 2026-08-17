@@ -18,6 +18,11 @@ const bannerSchema = new mongoose.Schema(
             required: [true, 'Title is required'],
             trim: true,
         },
+        subTitle: {
+            type: String,
+            trim: true,
+            default: '',
+        },
         description: {
             type: String,
             required: [true, 'Description is required'],
@@ -45,6 +50,26 @@ const bannerSchema = new mongoose.Schema(
             trim: true,
             default: '/portfolio',
         },
+        image: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        imageAlt: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        features: [
+            {
+                type: String,
+                trim: true,
+            },
+        ],
+        order: {
+            type: Number,
+            default: 0,
+        },
         isActive: {
             type: Boolean,
             default: true,
@@ -54,4 +79,4 @@ const bannerSchema = new mongoose.Schema(
 );
 
 const bannerModel = mongoose.model('Banner', bannerSchema);
-module.exports = bannerModel
+module.exports = bannerModel;

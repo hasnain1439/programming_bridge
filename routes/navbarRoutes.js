@@ -1,18 +1,24 @@
 const express = require('express');
-const bannerRoutes = express.Router();
+const navbarRoutes = express.Router();
 
 const {
-    getBannerByPageType,
-    getAllBanners,
-    createBanner,
-    updateBanner,
-    deleteBanner,
-} = require('../controller/banner.controller');
+    getNavItems,
+    createNavItem,
+    updateNavItem,
+    deleteNavItem,
+} = require('../controller/navbar.controller');
 
-bannerRoutes.get('/', getAllBanners);
-bannerRoutes.get('/page/:pageType', getBannerByPageType);
-bannerRoutes.post('/add-banner', createBanner);
-bannerRoutes.put('/update-banner/:id', updateBanner);
-bannerRoutes.delete('/delete-banner/:id', deleteBanner);
+const {
+    createNavItemRules,
+    updateNavItemRules,
+    mongoIdParamRules,
+} = require('../validations/navbar.validation');
 
-module.exports = bannerRoutes;
+const validate = require('../middlewares/validate.middleware');
+
+navbarRoutes.get('/', getNavItems);
+navbarRoutes.post('/add', createNavItemRules, validate, createNavItem);
+navbarRoutes.put('/update/:id', [...mongoIdParamRules, ...updateNavItemRules], validate, updateNavItem);
+navbarRoutes.delete('/delete/:id', mongoIdParamRules, validate, deleteNavItem);
+
+module.exports = navbarRoutes;

@@ -1,24 +1,41 @@
-const express = require('express')
-const dbConnection = require('./config/db');
-const dotend = require('dotenv')
-dotend.config()
+const express = require('express');
+const dotenv = require('dotenv');
+dotenv.config();
+
 const cors = require('cors');
+const dbConnection = require('./config/db');
 const navbarRoutes = require('./routes/navbarRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const serviceSlideRoutes = require('./routes/serviceSlideRoutes');
 const serviceCardRoutes = require('./routes/serviceCardRoutes');
 
 dbConnection();
-const app = express();
-app.use(express.json())
-app.use(cors())
 
-app.use("/api/navbar", navbarRoutes)
-app.use("/api/banner", bannerRoutes)
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// Routes
+app.use('/api/navbar', navbarRoutes);
+app.use('/api/banner', bannerRoutes);
 app.use('/api/slides', serviceSlideRoutes);
 app.use('/api/services', serviceCardRoutes);
 
-const PORT = process.env.PORT || 3000
+// 404 Route Handler
+app.use((req, res) => {
+    res.status(404).json({ success: false, message: 'Route not found' });
+});
+
+// Global Error Handler Middleware
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || 'Internal Server Error',
+    });
+});
+
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`server is running on ${PORT}`)
-})
+    console.log(`Server is running on port ${PORT}`);
+});

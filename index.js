@@ -8,6 +8,7 @@ const navbarRoutes = require('./routes/navbarRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const serviceSlideRoutes = require('./routes/serviceSlideRoutes');
 const serviceCardRoutes = require('./routes/serviceCardRoutes');
+const projectRoutes = require('./routes/projectRoutes');
 
 dbConnection();
 
@@ -20,13 +21,12 @@ app.use('/api/navbar', navbarRoutes);
 app.use('/api/banner', bannerRoutes);
 app.use('/api/slides', serviceSlideRoutes);
 app.use('/api/services', serviceCardRoutes);
+app.use('/api/projects', projectRoutes);
 
-// 404 Route Handler
 app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Route not found' });
 });
 
-// Global Error Handler Middleware
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(err.status || 500).json({
@@ -38,4 +38,4 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
-});
+});

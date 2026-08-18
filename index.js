@@ -10,6 +10,7 @@ const bannerRoutes = require('./routes/bannerRoutes');
 const serviceSlideRoutes = require('./routes/serviceSlideRoutes');
 const serviceCardRoutes = require('./routes/serviceCardRoutes');
 const projectRoutes = require('./routes/projectRoutes');
+const inquiryRoutes = require('./routes/inquiryRoutes');
 
 dbConnection();
 
@@ -27,6 +28,10 @@ app.use('/api/banner', bannerRoutes);
 app.use('/api/slides', serviceSlideRoutes);
 app.use('/api/services', serviceCardRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/inquiries', inquiryRoutes);
+app.use('/api/inquiry', inquiryRoutes);
+app.use('/api/contact', inquiryRoutes);
+
 
 app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Route not found' });

@@ -2,14 +2,33 @@ const Project = require('../model/project.model');
 const { cloudinary } = require('../middlewares/upload.middleware');
 
 // Helper function to process and sanitize project input
-const parseProjectBody = (body, file) => {
+const parseProjectBody = (body, req) => {
     const data = { ...body };
 
-    // Handle image file from Multer Cloudinary storage
-    if (file) {
-        data.image = file.path; // Cloudinary secure URL
-        data.cloudinaryPublicId = file.filename; // Cloudinary public ID
+    // Detect uploaded file from req.file or req.files (supports 'image', 'img', 'file', 'photo', etc.)
+    let uploadedFile = req?.file;
+    if (!uploadedFile && Array.isArray(req?.files) && req.files.length > 0) {
+        uploadedFile = req.files[0];
+    } else if (!uploadedFile && req?.files && typeof req.files === 'object') {
+        const fileKey = Object.keys(req.files)[0];
+        if (fileKey && Array.isArray(req.files[fileKey]) && req.files[fileKey].length > 0) {
+            uploadedFile = req.files[fileKey][0];
+        }
     }
+
+    // Handle Cloudinary uploaded file
+    if (uploadedFile) {
+        data.image = uploadedFile.path; // Cloudinary secure HTTPS URL
+        data.cloudinaryPublicId = uploadedFile.filename; // Cloudinary public ID
+    } else if (data.img && !data.image) {
+        data.image = data.img;
+    } else if (data.imageUrl && !data.image) {
+        data.image = data.imageUrl;
+    } else if (data.projectImage && !data.image) {
+        data.image = data.projectImage;
+    }
+
+
 
     // Git Link & GitHub URL compatibility
     if (data.githubUrl && !data.gitLink) {
@@ -59,7 +78,7 @@ const parseProjectBody = (body, file) => {
 // Create a single project
 exports.createProject = async (req, res) => {
     try {
-        const projectData = parseProjectBody(req.body, req.file);
+        const projectData = parseProjectBody(req.body, req);
 
         const newProject = new Project(projectData);
         const savedProject = await newProject.save();
@@ -70,9 +89,9 @@ exports.createProject = async (req, res) => {
             data: savedProject,
         });
     } catch (error) {
-        // If an image was uploaded to Cloudinary but DB save failed, cleanup uploaded image
-        if (req.file && req.file.filename) {
-            await cloudinary.uploader.destroy(req.file.filename).catch(() => { });
+        const uploadedFile = req?.file || (Array.isArray(req?.files) && req.files.length > 0 ? req.files[0] : null);
+        if (uploadedFile?.filename) {
+            await cloudinary.uploader.destroy(uploadedFile.filename).catch(() => {});
         }
         return res.status(500).json({
             success: false,
@@ -204,10 +223,11 @@ exports.getProjectBySlug = async (req, res) => {
 exports.updateProject = async (req, res) => {
     try {
         const existingProject = await Project.findById(req.params.id);
+        const uploadedFile = req?.file || (Array.isArray(req?.files) && req.files.length > 0 ? req.files[0] : null);
+
         if (!existingProject) {
-            // Cleanup newly uploaded file if project was not found
-            if (req.file && req.file.filename) {
-                await cloudinary.uploader.destroy(req.file.filename).catch(() => { });
+            if (uploadedFile?.filename) {
+                await cloudinary.uploader.destroy(uploadedFile.filename).catch(() => {});
             }
             return res.status(404).json({
                 success: false,
@@ -215,17 +235,17 @@ exports.updateProject = async (req, res) => {
             });
         }
 
-        const updateData = parseProjectBody(req.body, req.file);
+        const updateData = parseProjectBody(req.body, req);
 
-        // If new image was uploaded and old image was stored on Cloudinary, delete old image
-        if (req.file && existingProject.cloudinaryPublicId) {
-            await cloudinary.uploader.destroy(existingProject.cloudinaryPublicId).catch(() => { });
+        // If new image was uploaded, remove old Cloudinary image
+        if (uploadedFile && existingProject.cloudinaryPublicId) {
+            await cloudinary.uploader.destroy(existingProject.cloudinaryPublicId).catch(() => {});
         }
 
         const updatedProject = await Project.findByIdAndUpdate(
             req.params.id,
             updateData,
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         return res.status(200).json({
@@ -234,8 +254,9 @@ exports.updateProject = async (req, res) => {
             data: updatedProject,
         });
     } catch (error) {
-        if (req.file && req.file.filename) {
-            await cloudinary.uploader.destroy(req.file.filename).catch(() => { });
+        const uploadedFile = req?.file || (Array.isArray(req?.files) && req.files.length > 0 ? req.files[0] : null);
+        if (uploadedFile?.filename) {
+            await cloudinary.uploader.destroy(uploadedFile.filename).catch(() => {});
         }
         return res.status(500).json({
             success: false,
@@ -255,9 +276,9 @@ exports.deleteProject = async (req, res) => {
             });
         }
 
-        // Delete associated image from Cloudinary if available
+        // Delete associated image from Cloudinary
         if (deletedProject.cloudinaryPublicId) {
-            await cloudinary.uploader.destroy(deletedProject.cloudinaryPublicId).catch(() => { });
+            await cloudinary.uploader.destroy(deletedProject.cloudinaryPublicId).catch(() => {});
         }
 
         return res.status(200).json({
@@ -271,3 +292,6 @@ exports.deleteProject = async (req, res) => {
         });
     }
 };
+
+
+

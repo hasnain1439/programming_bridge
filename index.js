@@ -2,6 +2,7 @@ const express = require('express');
 const dotenv = require('dotenv');
 dotenv.config();
 
+const path = require('path');
 const cors = require('cors');
 const dbConnection = require('./config/db');
 const navbarRoutes = require('./routes/navbarRoutes');
@@ -14,7 +15,11 @@ dbConnection();
 
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cors());
+
+// Serve static uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/navbar', navbarRoutes);

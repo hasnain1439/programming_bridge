@@ -55,6 +55,11 @@ const bannerSchema = new mongoose.Schema(
             trim: true,
             default: '',
         },
+        cloudinaryPublicId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
         imageAlt: {
             type: String,
             trim: true,
@@ -75,8 +80,30 @@ const bannerSchema = new mongoose.Schema(
             default: true,
         },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+        toJSON: { virtuals: true },
+        toObject: { virtuals: true },
+    }
 );
 
+// Virtual aliases for banner images
+bannerSchema.virtual('img')
+    .get(function () {
+        return this.image;
+    })
+    .set(function (val) {
+        this.image = val;
+    });
+
+bannerSchema.virtual('imageUrl')
+    .get(function () {
+        return this.image;
+    })
+    .set(function (val) {
+        this.image = val;
+    });
+
 const bannerModel = mongoose.model('Banner', bannerSchema);
-module.exports = bannerModel;
+module.exports = bannerModel;
+

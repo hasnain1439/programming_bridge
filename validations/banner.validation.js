@@ -47,27 +47,19 @@ const createBannerRules = [
         .isString().withMessage('Secondary button link must be a string')
         .trim(),
 
-    body('image')
-        .optional()
-        .isString().withMessage('Image must be a string URL')
-        .trim(),
+    body('image').optional(),
+    body('img').optional(),
+    body('imageUrl').optional(),
+    body('bannerImage').optional(),
 
     body('imageAlt')
         .optional()
         .isString().withMessage('Image alt text must be a string')
         .trim(),
 
-    body('features')
-        .optional()
-        .isArray().withMessage('Features must be an array'),
-
-    body('isActive')
-        .optional()
-        .isBoolean().withMessage('isActive must be a boolean (true/false)'),
-
-    body('order')
-        .optional()
-        .isNumeric().withMessage('Order must be a number')
+    body('features').optional(),
+    body('isActive').optional(),
+    body('order').optional(),
 ];
 
 // Update Banner Validation
@@ -114,25 +106,18 @@ const updateBannerRules = [
         .optional()
         .isString().trim(),
 
-    body('image')
-        .optional()
-        .isString().trim(),
+    body('image').optional(),
+    body('img').optional(),
+    body('imageUrl').optional(),
+    body('bannerImage').optional(),
 
     body('imageAlt')
         .optional()
         .isString().trim(),
 
-    body('features')
-        .optional()
-        .isArray(),
-
-    body('isActive')
-        .optional()
-        .isBoolean(),
-
-    body('order')
-        .optional()
-        .isNumeric()
+    body('features').optional(),
+    body('isActive').optional(),
+    body('order').optional(),
 ];
 
 // Mongo ID Param Validation
@@ -154,4 +139,4 @@ module.exports = {
     updateBannerRules,
     bannerIdParamRules,
     pageTypeParamRules
-};
+};

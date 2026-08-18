@@ -52,6 +52,11 @@ const createProjectRules = [
         .isString().withMessage('Client name must be a string')
         .trim(),
 
+    body('image').optional(),
+    body('img').optional(),
+    body('imageUrl').optional(),
+    body('projectImage').optional(),
+
     body('technologies')
         .optional(),
 
@@ -121,6 +126,11 @@ const updateProjectRules = [
         .optional()
         .isString().withMessage('Client name must be a string')
         .trim(),
+
+    body('image').optional(),
+    body('img').optional(),
+    body('imageUrl').optional(),
+    body('projectImage').optional(),
 
     body('technologies')
         .optional(),

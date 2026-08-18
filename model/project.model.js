@@ -100,6 +100,22 @@ projectSchema.virtual('liveUrl')
         this.liveLink = val;
     });
 
+projectSchema.virtual('img')
+    .get(function () {
+        return this.image;
+    })
+    .set(function (val) {
+        this.image = val;
+    });
+
+projectSchema.virtual('imageUrl')
+    .get(function () {
+        return this.image;
+    })
+    .set(function (val) {
+        this.image = val;
+    });
+
 // Pre-save hook to generate slug if not provided
 projectSchema.pre('save', function () {
     if (this.title && !this.slug) {

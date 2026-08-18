@@ -30,17 +30,17 @@ projectRoutes.get('/slug/:slug', projectSlugParamRules, validate, getProjectBySl
 // GET single project by Mongo ID
 projectRoutes.get('/:id', projectIdParamRules, validate, getProjectById);
 
-// POST create single project (with optional Cloudinary image upload)
+// POST create single project (supports image, img, file, etc.)
 projectRoutes.post(
     '/add',
-    uploadProject.single('image'),
+    uploadProject.any(),
     createProjectRules,
     validate,
     createProject
 );
 projectRoutes.post(
     '/',
-    uploadProject.single('image'),
+    uploadProject.any(),
     createProjectRules,
     validate,
     createProject
@@ -49,17 +49,17 @@ projectRoutes.post(
 // POST bulk create projects (JSON array)
 projectRoutes.post('/bulk-add', createBulkProjects);
 
-// PUT update project by ID (with optional new Cloudinary image upload)
+// PUT update project by ID (with optional image file upload)
 projectRoutes.put(
     '/update/:id',
-    uploadProject.single('image'),
+    uploadProject.any(),
     [...projectIdParamRules, ...updateProjectRules],
     validate,
     updateProject
 );
 projectRoutes.put(
     '/:id',
-    uploadProject.single('image'),
+    uploadProject.any(),
     [...projectIdParamRules, ...updateProjectRules],
     validate,
     updateProject
